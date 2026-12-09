@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="60" viewBox="0 0 380 60" role="img" aria-label="Install GeoGuessr Streaks+">
+  <defs>
+    <linearGradient id="gg-green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#79cc2e" />
+      <stop offset="100%" stop-color="#5da520" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="376" height="56" rx="28" fill="url(#gg-green)" stroke="#488218" stroke-width="1.5" />
+  <rect x="4" y="4" width="372" height="26" rx="24" fill="#ffffff" fill-opacity="0.10" />
+  <g transform="translate(32, 18)" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12" />
+    <path d="M7 10.5l5 5 5-5" />
+    <path d="M4 19.5h16" />
+  </g>
+  <text x="206" y="36" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16.5" font-weight="800" letter-spacing="0.7">INSTALL GEOGUESSR STREAKS+</text>
+</svg>

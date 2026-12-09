@@ -1,0 +1,28 @@
+# Detects GeoGuessr site changes that break GeoGuessr Streaks+ (renamed data-qa hooks,
+# routes, API endpoints, CSS theme tokens, or Nominatim schema) before users report issues.
+# A failed scheduled run emails the repository owner by default.
+name: GeoGuessr compatibility
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check userscript syntax
+        run: node --check geoguessr-streaks-plus.user.js
+      - name: Check geoguessr.com against GeoGuessr Streaks+ hooks
+        run: node scripts/check-site.mjs
