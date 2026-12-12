@@ -103,9 +103,10 @@ const routeCss = new Set([...assets(home, 'css')]);
 
 console.log('Routes');
 for (const route of ['/game/$token/', '/challenge/$token']) {
-  const marker = idx.indexOf(`(\`${route}\`)`) >= 0
-    ? idx.indexOf(`(\`${route}\`)`)
-    : idx.indexOf(`("${route}")`);
+  const escRoute = route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const routeRe = new RegExp(`\\(["'\`](?:\\/_[^/"'\`]+)*${escRoute}["'\`]\\)\\(\\{`);
+  const match = idx.match(routeRe);
+  const marker = match ? match.index : -1;
   if (marker < 0) {
     fail(`Route definition ${route} not found in entry bundle`);
     continue;
