@@ -65,12 +65,12 @@ async function pool(items, limit, run) {
   return results;
 }
 
-const assets = (source, ext) =>
-  new Set(
-    [...source.matchAll(new RegExp(`[\\w.-]+\\.${ext}\\b`, 'g'))]
-      .map((m) => m[0])
-      .filter((name) => /-[\w-]{8}\.\w+$/.test(name)),
+const assets = (source, base, ext) => {
+  const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new Set(
+    [...source.matchAll(new RegExp(`${escapedBase}([\\w.-]+\\.${ext})\\b`, 'g'))].map((m) => m[1]),
   );
+};
 
 const hasLiteral = (bundle, value) => {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -85,9 +85,12 @@ if (!base) {
   process.exit(1);
 }
 
-const idxName = [...assets(home, 'js')].find((name) => /^index-/.test(name));
+const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const idxName =
+  home.match(new RegExp(`<script[^>]+src=["']${escapedBase}([\\w.-]+\\.js)["']`))?.[1] ??
+  [...assets(home, base, 'js')].find((name) => /^index-/.test(name));
 if (!idxName) {
-  fail('Could not locate entry index-*.js chunk on homepage');
+  fail('Could not locate entry JS chunk on homepage');
   process.exit(1);
 }
 
@@ -99,7 +102,7 @@ if (!depList.length) {
 }
 
 const routeChunks = new Set([idxName]);
-const routeCss = new Set([...assets(home, 'css')]);
+const routeCss = new Set([...assets(home, base, 'css')]);
 
 console.log('Routes');
 for (const route of ['/game/$token/', '/challenge/$token']) {
@@ -134,7 +137,7 @@ for (let depth = 0; depth < 3 && queue.length; depth++) {
   const loaded = await pool(batch, 16, async (name) => [name, await fetchText(base + name).catch(() => '')]);
   for (const [name, src] of loaded) {
     fetchedJs.set(name, src);
-    for (const m of src.matchAll(/(?:from|import\()\s*["'`]\.\/([\w.-]+-[\w-]{8}\.js)["'`]/g)) {
+    for (const m of src.matchAll(/(?:from|import\()\s*["'`]\.\/([\w.-]+\.js)["'`]/g)) {
       if (!fetchedJs.has(m[1])) queue.push(m[1]);
     }
   }
